@@ -30,6 +30,16 @@ def procurar_voos(voos, origem, destino):
             if v["origem"] == origem and v["destino"] == destino]
 
 
+def menu():
+    """Mostra as opções disponíveis e devolve a escolha do utilizador."""
+    print("\n--- SISTEMA DE RESERVA DE VOOS ---")
+    print("1. Consultar voos disponíveis")
+    print("2. Adicionar voo à reserva")
+    print("3. Consultar reserva atual")
+    print("0. Sair")
+    return input("Escolha uma opção: ").strip()
+
+
 def main():
     ...
       
