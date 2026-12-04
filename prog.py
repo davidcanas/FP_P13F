@@ -38,6 +38,22 @@ def menu():
     num = int(input("Escolha uma opção: "))
     return num
 
+def listar_voos(voos):
+    cabecalho = "{:^10} {:^15} {:^15} {:^16} {:^10} {:^8}".format(
+        "Código", "Origem", "Destino", "Partida", "Preço", "Lugares"
+    )
+    print(cabecalho)
+    for v in voos:
+        linha = "{:^10} {:^15} {:^15} {:^16} {:^10} {:^8}".format(
+            v["codigo"],
+            v["origem"],
+            v["destino"],
+            v["partida"],
+            v["preco"],
+            v["lugares"],
+        )
+        print(linha)
+
 def main():
     ...
       
