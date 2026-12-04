@@ -31,7 +31,7 @@ def procurar_voos(voos, origem, destino):
 
 
 def menu():
-    print("\n1. Listar voos")
+    print("1. Listar voos")
     print("2. Reservar voo")
     print("3. Consultar reserva")
     print("0. Sair")
