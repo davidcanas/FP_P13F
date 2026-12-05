@@ -17,6 +17,7 @@ e tem de ser executável num ambiente Unix standard (Linux, WSL ou MacOS).
 (Coloque aqui instruções que sejam necessárias para se poder correr o programa
 sem problemas.  Por exemplo, para instalar módulos opcionais requeridos.)
 
+
 ...
 
 
