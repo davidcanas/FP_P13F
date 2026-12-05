@@ -4,13 +4,13 @@
 
 import sys
 
-# NOTA:O módulo rich permite-nos criar interfaces mais bonitas e interativas no terminal. Para instalar este módulo, podem usar o comando:
+# NOTA:O módulo rich permite-nos criar interfaces mais bonitas e interativas no terminal. Será explicado no ficheiro README
 from rich import box
 from rich.console import Console
 from rich.prompt import Prompt
 from rich.table import Table
 
-console = Console()  # Para ser usado em todo o programa, vem do módulo Rich.
+console = Console()  # Importado do módulo Rich, irá substituir o print()
 
 
 def ler_voos(ficheiro):
@@ -19,9 +19,7 @@ def ler_voos(ficheiro):
     voos = []
     try:
         with open(ficheiro, "r", encoding="utf-8") as f:
-            next(
-                f, None
-            )  # Ignora a primeira linha (cabeçalho), o None evita uma exception caso o ficheiro esteja vazio
+            next(f, None)  # Ignora a primeira linha (cabeçalho), o None evita uma exception caso o ficheiro esteja vazio
 
             for linha in f:
                 if linha.strip() == "":  # Ignora linhas em branco
@@ -42,9 +40,7 @@ def ler_voos(ficheiro):
                         }
                     )
                 except ValueError:
-                    console.print(
-                        f"[yellow]Houve um erro ao ler a linha:\n {linha.strip()}[/yellow]"
-                    )  # Uso de f-strings, que são equivalentes ao str.format() usado nas aulas
+                    console.print(f"[yellow]Houve um erro ao ler a linha:\n {linha.strip()}[/yellow]")  # Uso de f-strings, que são equivalentes ao str.format() usado nas aulas
                     continue
     except FileNotFoundError:
         console.print(
@@ -62,12 +58,18 @@ def ler_promocoes(ficheiro="promocoes.txt"):
             for linha in f:
                 if linha.strip() == "":
                     continue
-                destino, texto_desconto = linha.strip().split(";")
-                desconto = float(texto_desconto)
-                promocoes[destino.strip().upper()] = desconto
+                try:
+                    destino, texto_desconto = linha.strip().split(";")
+                    desconto = float(texto_desconto)
+                    promocoes[destino.strip().upper()] = desconto
+                except ValueError:
+                    console.print(
+                        f"[yellow]Houve um erro ao ler a linha:\n {linha.strip()}[/yellow]"
+                    )
+                    continue
     except FileNotFoundError:
         console.print(
-            f"[yellow]Ficheiro '{ficheiro}' não encontrado. Sem descontos.[/yellow]"
+            f"[yellow]Ficheiro '{ficheiro}' não encontrado. [/yellow]"
         )
     return promocoes
 
@@ -126,7 +128,7 @@ def procurar_voos(voos, origem=None, destino=None, data=None, preco_max=None):
 
 
 def pedir_filtros():
-    """Pede os filtros (opcionais) ao utilizador."""
+    """Pede os filtros (que são opcionais) ao utilizador."""
     console.print("[cyan]Prima [yellow]Enter[/yellow] para ignorar um filtro.[/cyan]")
 
     origem = Prompt.ask("Origem", show_default=False).strip()
@@ -139,13 +141,47 @@ def pedir_filtros():
         try:
             preco_max = float(texto_preco.replace(",", "."))
         except ValueError:
-            console.print("[yellow]Preço inválido, filtro ignorado.[/yellow]")
+            console.print("[yellow]O preço é inválido, filtro ignorado.[/yellow]")
 
     return origem, destino, data, preco_max
 
+def adicionar_voo(voos, reserva):
+    """Adiciona 'n' lugares de um voo à reserva"""
+    codigo = Prompt.ask("Código do voo").strip().upper()
+
+    voo = None
+    for v in voos:
+        if v["codigo"].upper() == codigo:
+            voo = v
+
+    if voo is None:
+        console.print("[red]Não existe nenhum voo com esse código.[/red]")
+        return
+
+    ja_reservados = reserva.get(voo["codigo"], 0)
+    disponiveis = voo["lugares"] - ja_reservados
+
+    if disponiveis <= 0:
+        console.print("[yellow]Não há mais lugares neste voo.[/yellow]")
+        return
+
+    try:
+        lugares = int(Prompt.ask(f"Número de lugares (disponíveis: {disponiveis})"))
+    except ValueError:
+        console.print("[red]Introduza um número inteiro válido.[/red]")
+        return
+
+    if lugares <= 0:
+        console.print("[red]O número de lugares tem de ser superior a 0.[/red]")
+    elif lugares > disponiveis:
+        console.print(f"[red]Só pode pedir mais {disponiveis} lugares.[/red]")
+    else:
+        reserva[voo["codigo"]] = ja_reservados + lugares
+        console.print("[green]Voo adicionado à reserva.[/green]")
 
 def menu():
 
+# O módulo rich permite-nos criar tabelas  mais facilmente do que com print() e formatação manual
     tabela = Table(
         title="MENU",
         title_style="bold cyan",
@@ -182,10 +218,11 @@ def main():
         ficheiro = sys.argv[1]
 
     voos = ler_voos(ficheiro)
-    promocoes = ler_promocoes()
+    promocoes = ler_promocoes() # para implementar ainda...
+    reserva = {}  # Dicionário para guardar a reserva
     if not voos:
         console.print(
-            "[yellow]Por favor, verifique se o ficheiro existe e está no formato correto.[/yellow]"
+            "[yellow]Por favor verifique que o ficheiro existe e está no formato correto.[/yellow]"
         )
         return
     while True:
@@ -198,19 +235,19 @@ def main():
             else:
                 console.print("[yellow]Nenhum voo corresponde aos filtros.[/yellow]")
         elif opcao == 2:
-            console.print("...")
+            adicionar_voo(voos, reserva)
         elif opcao == 3:
-            console.print(".....")
+            console.print("..... não implementado ainda") # consultar 
         elif opcao == 4:
-            console.print(".......")
+            console.print("....... não implementado ainda") # remover
         elif opcao == 5:
-            console.print("......")
+            console.print("...... não implementado ainda") # pagar e emitir fatura
         elif opcao == 0:
             console.print()
             break
         else:
             console.print(
-                "[bold red]Selecionou uma opção inválida, por favor escolha uma opção válida. [/bold red]"
+                "[bold red]Por favor selecione uma opção válida.[/bold red]"
             )
 
 
