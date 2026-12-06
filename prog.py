@@ -17,9 +17,11 @@ def ler_voos(ficheiro):
     """Lê os ficheiros de voos e retorna uma lista de dicionários com os voos."""
 
     voos = []
+    cabecalho = ""
     try:
         with open(ficheiro, "r", encoding="utf-8") as f:
-            next(f, None)  # Ignora a primeira linha (cabeçalho), o None evita uma exception caso o ficheiro esteja vazio
+            # Vamos salvar o cabeçalho para podermos guardá-lo no ficheiro no final do programa
+            cabecalho = f.readline()
 
             for linha in f:
                 if linha.strip() == "":  # Ignora linhas em branco
@@ -44,7 +46,7 @@ def ler_voos(ficheiro):
                     continue
     except FileNotFoundError:
         console.print(f"[bold red]Erro: O ficheiro '{ficheiro}' não foi encontrado.[/bold red]")
-    return voos
+    return voos, cabecalho
 
 
 def ler_promocoes(ficheiro="promocoes.txt"):
@@ -86,7 +88,7 @@ def listar_voos(voos):
     tabela.add_column("Lugares", justify="center")
 
     for v in voos:
-        tabela.add_row(str(v["codigo"]),str(v["origem"]),str(v["destino"]),str(v["partida"]),str(v["preco"]),str(v["lugares"]),)
+        tabela.add_row(str(v["codigo"]),str(v["origem"]),str(v["destino"]),str(v["partida"]),str(v["preco"]) + " €",str(v["lugares"]),)
 
     console.print(tabela)
 
@@ -118,9 +120,9 @@ def filtrar():
     """Pede os filtros (que são opcionais) ao utilizador."""
     console.print("[cyan]Prima [yellow]Enter[/yellow] para ignorar um filtro.[/cyan]")
 
-    origem = Prompt.ask("Origem", show_default=False).strip()
-    destino = Prompt.ask("Destino", show_default=False).strip()
-    data = Prompt.ask("Data", show_default=False).strip()
+    origem = Prompt.ask("Origem (ex: LIS)", show_default=False).strip()
+    destino = Prompt.ask("Destino (ex: FNC)", show_default=False).strip()
+    data = Prompt.ask("Data [formato: AAAA-MM-DD]", show_default=False).strip()
     texto_preco = Prompt.ask("Preço máximo", show_default=False).strip()
 
     preco_max = None
@@ -175,7 +177,7 @@ def consultar_reserva(voos, reserva, promocoes):
         return
 
     tabela = Table(
-        title="A Sua Reserva",
+        title="Lista de reservas",
         title_style="bold cyan",
         box=box.ROUNDED,
         border_style="cyan",
@@ -215,7 +217,7 @@ def consultar_reserva(voos, reserva, promocoes):
     console.print(f"[bold green]Total a pagar: {total_reserva:.2f} €[/bold green]")
 
 def apagar_reserva(reserva, codigo):
-    """Remove um voo da reserva (ou se all, remove todos os voos)"""
+    """Remove um voo da reserva (ou se 'all', remove todos os voos)"""
     if codigo == "ALL":
         reserva.clear()
         console.print("[green]Todas as reservas foram removidas.[/green]")
@@ -224,6 +226,76 @@ def apagar_reserva(reserva, codigo):
         console.print(f"[green]Reserva do voo {codigo} removida.[/green]")
     else:
         console.print("[yellow]Não existe reserva com esse código.[/yellow]")
+def pagar_reserva(voos, reserva, promocoes):
+    """Mostra a fatura, confirma o pagamento e atualiza os lugares."""
+    if not reserva:
+        console.print("[yellow]A reserva está vazia.[/yellow]")
+        return
+
+    # Junta os voos reservados, com a partida em primeiro para ordenar
+    itens = []
+    for codigo, lugares in reserva.items():
+        for v in voos:
+            if v["codigo"] == codigo:
+                itens.append((v["partida"], codigo, lugares, v))
+    itens.sort()
+
+    tabela = Table(
+        title="Fatura",
+        title_style="bold cyan",
+        box=box.ROUNDED,
+        border_style="cyan",
+        header_style="bold yellow",
+    )
+    colunas = ["Código", "Origem", "Destino", "Partida", "Lugares",
+               "Preço", "Subtotal", "Desconto", "Total"]
+    for coluna in colunas:
+        tabela.add_column(coluna, justify="center")
+
+    total_subtotal = 0
+    total_final = 0
+    for partida, codigo, lugares, voo in itens:
+        subtotal, desconto, total = calcular_preco(voo, lugares, promocoes)
+        tabela.add_row(
+            codigo,
+            voo["origem"],
+            voo["destino"],
+            partida,
+            str(lugares),
+            f"{voo['preco']:.2f} €",
+            f"{subtotal:.2f} €",
+            f"{desconto:.0f}%",
+            f"{total:.2f} €",
+        )
+        total_subtotal += subtotal
+        total_final += total
+
+    console.print(tabela)
+    console.print(f"Subtotal: {total_subtotal:.2f} €")
+    console.print(f"Desconto: {total_subtotal - total_final:.2f} €")
+    console.print(f"[bold green]Total a pagar: {total_final:.2f} €[/bold green]")
+
+    resposta = Prompt.ask("Confirmar pagamento?", choices=["s", "n"])
+    if resposta == "n":
+        console.print("[yellow]Pagamento cancelado.[/yellow]")
+        return
+
+    for partida, codigo, lugares, voo in itens:
+        voo["lugares"] -= lugares
+    reserva.clear()
+    console.print("[green]Pagamento efetuado. Obrigado![/green]")
+
+def guardar_voos(ficheiro, voos, cabecalho=""):
+    """Guarda os voos no ficheiro especificado."""
+    try:
+        with open(ficheiro, "w", encoding="utf-8") as f:
+            f.write(cabecalho)
+            for v in voos:
+                linha = f"{v['codigo']};{v['origem']};{v['destino']};{v['partida']};{v['preco']:.2f};{v['lugares']}\n"
+                f.write(linha)
+    except OSError:
+        return False
+    return True
 
 def menu():
 
@@ -265,13 +337,11 @@ def main():
     if len(sys.argv) > 1:
         ficheiro = sys.argv[1]
 
-    voos = ler_voos(ficheiro)
+    voos, cabecalho = ler_voos(ficheiro)
     promocoes = ler_promocoes()
     reserva = {}
     if not voos:
-        console.print(
-            "[yellow]Por favor verifique que o ficheiro existe e está no formato correto.[/yellow]"
-        )
+        console.print("[yellow]Por favor verifique que o ficheiro existe e está no formato correto.[/yellow]")
         return
     while True:
         opcao = menu()
@@ -295,13 +365,21 @@ def main():
             codigo = Prompt.ask("Código do voo a remover (ou all, para remover todos)").strip().upper()
             apagar_reserva(reserva, codigo)
         elif opcao == 5:
-            console.print("...... não implementado ainda")  # pagar e emitir fatura
+            pagar_reserva(voos, reserva, promocoes)
         elif opcao == 0:
-            console.print()
-            break
-        else:
-            console.print("[bold red]Por favor selecione uma opção válida.[/bold red]")
-
+            if reserva:
+                console.print("[yellow]Tem reservas pendentes. Se sair agora, perderá essas reservas.[/yellow]")
+                resposta = Prompt.ask("Deseja mesmo sair? (s/n)", choices=["s", "n"], default="n")
+                if resposta.lower() != "s":
+                    continue
+            local = Prompt.ask("Qual é o nome do ficheiro onde deseja guardar os voos? (pressione Enter para usar o ficheiro atual)", default=ficheiro).strip()
+            if local == "":
+                local = ficheiro
+            if not guardar_voos(local, voos, cabecalho):
+                console.print("[red]Erro ao guardar os voos.[/red]")
+            else:
+                console.print(f"[green]Voos guardados com sucesso no ficheiro '{local}'.[/green]")
+                break
 
 if __name__ == "__main__":
     main()
