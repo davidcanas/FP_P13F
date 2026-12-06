@@ -52,7 +52,13 @@ tem de estar na mesma pasta.
   Depois de pagar, os lugares são atualizados e a reserva fica vazia.
 - Terminar e guardar (opção 0): implementada completa. Grava os lugares
   disponíveis em voos.txt, no mesmo formato.
-
+- Terminar e guardar (opção 0): implementada completa. Ao sair, o programa
+  pergunta onde guardar os lugares. Com Enter grava no ficheiro que foi
+  lido, ou então pode indicar outro nome.
+- Interface e robustez: implementada completa. O programa tem um menu
+  numerado e trata inputs inválidos (códigos que não existem, lugares a
+  mais ou que não são números). Se o ficheiro de voos não existir, avisa e
+  termina; se tiver linhas mal formadas, avisa e ignora-as.
 
 ## Funcionalidades extra
 
@@ -90,6 +96,15 @@ originais.
    a reservar o mesmo voo. O programa só deixa pedir os 4 que restam.
 
 8. Filtros: na opção 1, aplicar origem LIS, destino PDL, data 2026-12-20 e
-   preço máximo 80. Só aparece
+   preço máximo 80. Só aparece o TP1820. Com origem LIS, destino FNC, data
+   2026-12-20 e preço 80, não aparece nenhum voo e o programa avisa.
+
+9. Remover reserva: com voos reservados, usar a opção 4 com o código de um
+   voo, ou com "all" para tirar tudo. Ao consultar a reserva (opção 3), os
+   voos removidos já não aparecem.
+
+10. Erros nos ficheiros: python3 prog.py nada.txt avisa que o ficheiro não
+    existe. Com um ficheiro que tenha uma linha mal formada (por exemplo,
+    a palavra "lixo" no fim), o programa avisa e ignora essa linha.
 
 
