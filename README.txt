@@ -22,10 +22,16 @@ no terminal). Para o instalar:
 
 ## Executar o programa
 
-(Coloque aqui instruções para executar o programa, exemplos de linhas de
-comando, descrição dos argumentos, etc.)
+Para executar o programa:
 
-...
+    python3 prog.py
+
+Para usar outro ficheiro de voos, com o mesmo formato:
+
+    python3 prog.py [ficheiro de voos]
+
+Sem argumentos, o programa lê o ficheiro voos.txt. O ficheiro promocoes.txt
+tem de estar na mesma pasta.
 
 
 ## Funcionalidades base
