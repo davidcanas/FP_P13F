@@ -56,17 +56,40 @@ tem de estar na mesma pasta.
 
 ## Funcionalidades extra
 
-(Descreva aqui quaisquer funcionalidades ou aspetos extra que tenha
-acrescentado no seu trabalho.)
-
-...
+- Remover reserva (opção 4): permite retirar da reserva um voo, pelo
+  código, ou todos os voos com "all", antes de pagar.
 
 
 ## Casos de teste
 
-(Coloque aqui sugestões de casos de teste, que entenda serem relevantes para
-demonstrar a correção e robustez e funcionalidades do seu programa.)
+Sugerimos usar uma cópia do voos.txt, porque o programa altera o ficheiro
+quando se sai com a opção 0. Os resultados abaixo são para os ficheiros
+originais.
 
-...
+1. Desconto: reservar 2 lugares no TP1820 (opção 2) e consultar a reserva
+   (opção 3). O destino PDL tem 15% de desconto, por isso o total deve ser
+   134.30 €.
+
+2. Fatura por ordem de data: reservar 1 lugar no TP1354 e depois 1 lugar
+   no TP1941, e pagar (opção 5). Mesmo tendo reservado o TP1354 primeiro,
+   o TP1941 (dia 18) aparece antes na fatura.
+
+3. Guardar os lugares: depois de pagar, sair com a opção 0 e abrir o
+   voos.txt. Os voos pagos devem ter menos lugares.
+
+4. Voo esgotado: tentar reservar o TP1017. O programa avisa que já não há
+   lugares.
+
+5. Código que não existe: tentar reservar o voo XX. O programa avisa que
+   esse voo não existe.
+
+6. Número de lugares inválido: no TP1354, tentar -1, abc e 9. Em todos os
+   casos o programa recusa e explica porquê.
+
+7. Lugares já reservados: reservar 2 lugares no TP1354 (que tem 6) e voltar
+   a reservar o mesmo voo. O programa só deixa pedir os 4 que restam.
+
+8. Filtros: na opção 1, aplicar origem LIS, destino PDL, data 2026-12-20 e
+   preço máximo 80. Só aparece
 
 
