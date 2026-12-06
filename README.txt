@@ -14,11 +14,10 @@ e tem de ser executável num ambiente Unix standard (Linux, WSL ou MacOS).
 
 ## Instalação
 
-(Coloque aqui instruções que sejam necessárias para se poder correr o programa
-sem problemas.  Por exemplo, para instalar módulos opcionais requeridos.)
+O programa requer Python 3 e o módulo rich (usado para tabelas e cores
+no terminal). Para o instalar:
 
-
-...
+    pip install rich
 
 
 ## Executar o programa
@@ -51,4 +50,5 @@ acrescentado no seu trabalho.)
 demonstrar a correção e robustez e funcionalidades do seu programa.)
 
 ...
+
 
