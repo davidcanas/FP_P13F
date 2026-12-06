@@ -232,7 +232,7 @@ def pagar_reserva(voos, reserva, promocoes):
         console.print("[yellow]A reserva está vazia.[/yellow]")
         return
 
-    # Junta os voos reservados, com a partida em primeiro para ordenar
+    # Junta os voos reservados, com a data de partida em primeiro para ordenar
     itens = []
     for codigo, lugares in reserva.items():
         for v in voos:
@@ -293,7 +293,7 @@ def guardar_voos(ficheiro, voos, cabecalho=""):
             for v in voos:
                 linha = f"{v['codigo']};{v['origem']};{v['destino']};{v['partida']};{v['preco']:.2f};{v['lugares']}\n"
                 f.write(linha)
-    except OSError:
+    except OSError: # Caso ocorra algum erro a salvar o ficheiro, retorna False, para no menu, ser mostrado o erro ao utilizador
         return False
     return True
 
